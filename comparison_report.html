@@ -1,0 +1,2710 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sales Overview - Sheet Comparison Report</title>
+    <style>
+        :root {
+            --primary-color: #2563eb;
+            --success-color: #16a34a;
+            --danger-color: #dc2626;
+            --warning-color: #d97706;
+            --bg-color: #f8fafc;
+            --card-bg: #ffffff;
+            --text-color: #1e293b;
+            --border-color: #e2e8f0;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            background: linear-gradient(135deg, var(--primary-color), #1d4ed8);
+            color: white;
+            padding: 30px;
+            border-radius: 12px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+
+        header h1 {
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+
+        header p {
+            opacity: 0.9;
+            font-size: 14px;
+        }
+
+        .summary-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+            border: 1px solid var(--border-color);
+        }
+
+        .card h3 {
+            font-size: 14px;
+            color: #64748b;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 10px;
+        }
+
+        .card .value {
+            font-size: 32px;
+            font-weight: 700;
+        }
+
+        .card.discrepancy .value {
+            color: var(--danger-color);
+        }
+
+        .card.match .value {
+            color: var(--success-color);
+        }
+
+        .card.info .value {
+            color: var(--primary-color);
+        }
+
+        .section {
+            background: var(--card-bg);
+            border-radius: 12px;
+            padding: 25px;
+            margin-bottom: 25px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+            border: 1px solid var(--border-color);
+        }
+
+        .section h2 {
+            font-size: 20px;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid var(--border-color);
+            color: var(--primary-color);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px;
+        }
+
+        th, td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        th {
+            background-color: #f1f5f9;
+            font-weight: 600;
+            color: #475569;
+            text-transform: uppercase;
+            font-size: 12px;
+            letter-spacing: 0.5px;
+            position: sticky;
+            top: 0;
+        }
+
+        tr:hover {
+            background-color: #f8fafc;
+        }
+
+        .positive {
+            color: var(--success-color);
+            font-weight: 600;
+        }
+
+        .negative {
+            color: var(--danger-color);
+            font-weight: 600;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .badge-danger {
+            background-color: #fef2f2;
+            color: var(--danger-color);
+        }
+
+        .badge-warning {
+            background-color: #fffbeb;
+            color: var(--warning-color);
+        }
+
+        .badge-info {
+            background-color: #eff6ff;
+            color: var(--primary-color);
+        }
+
+        .scrollable-table {
+            max-height: 500px;
+            overflow-y: auto;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .tab {
+            padding: 10px 20px;
+            border: none;
+            background: #e2e8f0;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+
+        .tab:hover {
+            background: #cbd5e1;
+        }
+
+        .tab.active {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .filter-section {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .filter-section select,
+        .filter-section input {
+            padding: 10px 15px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            font-size: 14px;
+            min-width: 200px;
+        }
+
+        .summary-bar {
+            display: flex;
+            gap: 20px;
+            padding: 15px;
+            background: #f1f5f9;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        .summary-bar-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .summary-bar-item .dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+        }
+
+        .dot-danger { background: var(--danger-color); }
+        .dot-warning { background: var(--warning-color); }
+        .dot-success { background: var(--success-color); }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #e2e8f0;
+            border-radius: 4px;
+            overflow: hidden;
+            margin-top: 10px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: var(--danger-color);
+            transition: width 0.3s ease;
+        }
+
+        @media print {
+            .tabs, .filter-section {
+                display: none !important;
+            }
+            .tab-content {
+                display: block !important;
+            }
+            .section {
+                page-break-inside: avoid;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Sales Overview - Sheet Comparison Report</h1>
+            <p>Comparing Sheet1 (Old Hierarchy) vs Sheet2 (New Hierarchy with Parent Categories)</p>
+            <p>Generated: 17/12/2025, 12:05:39 pm</p>
+        </header>
+
+        <div class="summary-cards">
+            <div class="card info">
+                <h3>Sheet1 Entries</h3>
+                <div class="value">260</div>
+            </div>
+            <div class="card info">
+                <h3>Sheet2 Entries</h3>
+                <div class="value">779</div>
+            </div>
+            <div class="card match">
+                <h3>Matching Entries</h3>
+                <div class="value">247</div>
+            </div>
+            <div class="card discrepancy">
+                <h3>Discrepancies</h3>
+                <div class="value">148</div>
+            </div>
+            <div class="card">
+                <h3>Only in Sheet1</h3>
+                <div class="value">13</div>
+            </div>
+            <div class="card">
+                <h3>Only in Sheet2</h3>
+                <div class="value">532</div>
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>Discrepancies by Category</h2>
+            <p style="margin-bottom: 15px; color: #64748b;">Categories with data mismatches between Sheet1 and Sheet2</p>
+            <div class="scrollable-table">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Category Code</th>
+                            <th>Category Description</th>
+                            <th>Discrepancy Count</th>
+                            <th>Affected Metrics</th>
+                            <th>Severity</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        
+                        <tr>
+                            <td><strong>99</strong></td>
+                            <td>OTHERS</td>
+                            <td>17</td>
+                            <td>MTD Net Sales, MTD Target Sales, MTD Ach%, No. Customers As Per JCP, Distribution Achievement...</td>
+                            <td><span class="badge badge-danger">High</span></td>
+                        </tr>
+                        
+                        <tr>
+                            <td><strong>BU</strong></td>
+                            <td>BUNS</td>
+                            <td>16</td>
+                            <td>MTD Net Sales, MTD Target Sales, MTD Ach%, No. Customers As Per JCP, Distribution Achievement...</td>
+                            <td><span class="badge badge-danger">High</span></td>
+                        </tr>
+                        
+                        <tr>
+                            <td><strong>SB</strong></td>
+                            <td>SLICED BREAD</td>
+                            <td>15</td>
+                            <td>MTD Wastage %, MTD Net Sales, MTD Target Sales, MTD Ach%, No. Customers As Per JCP...</td>
+                            <td><span class="badge badge-danger">High</span></td>
+                        </tr>
+                        
+                        <tr>
+                            <td><strong>TF</strong></td>
+                            <td>Fresh Tortilla</td>
+                            <td>15</td>
+                            <td>MTD Wastage %, MTD Net Sales, MTD Target Sales, MTD Ach%, No. Customers As Per JCP...</td>
+                            <td><span class="badge badge-danger">High</span></td>
+                        </tr>
+                        
+                        <tr>
+                            <td><strong>AB</strong></td>
+                            <td>ARABIC BREAD</td>
+                            <td>15</td>
+                            <td>MTD Target Sales, MTD Ach%, No. Customers As Per JCP, Distribution Achievement, Till Date Customers As Per JCP...</td>
+                            <td><span class="badge badge-danger">High</span></td>
+                        </tr>
+                        
+                        <tr>
+                            <td><strong>CC</strong></td>
+                            <td>CUP CAKES</td>
+                            <td>14</td>
+                            <td>MTD Net Sales, MTD Target Sales, MTD Ach%, No. Customers As Per JCP, Distribution Achievement...</td>
+                            <td><span class="badge badge-danger">High</span></td>
+                        </tr>
+                        
+                        <tr>
+                            <td><strong>PC</strong></td>
+                            <td>POUND CAKES</td>
+                            <td>12</td>
+                            <td>MTD Net Sales, MTD Target Sales, MTD Ach%, No. Customers As Per JCP, Till Date Customers As Per JCP...</td>
+                            <td><span class="badge badge-danger">High</span></td>
+                        </tr>
+                        
+                        <tr>
+                            <td><strong>RL</strong></td>
+                            <td>ROLLS</td>
+                            <td>12</td>
+                            <td>MTD Net Sales, MTD Target Sales, MTD Ach%, No. Customers As Per JCP, Till Date Customers As Per JCP...</td>
+                            <td><span class="badge badge-danger">High</span></td>
+                        </tr>
+                        
+                        <tr>
+                            <td><strong>SC</strong></td>
+                            <td>SLICED CAKES</td>
+                            <td>11</td>
+                            <td>MTD Wastage %, MTD Net Sales, MTD Target Sales, MTD Ach%, No. Customers As Per JCP...</td>
+                            <td><span class="badge badge-danger">High</span></td>
+                        </tr>
+                        
+                        <tr>
+                            <td><strong>TO</strong></td>
+                            <td>TORTILLA</td>
+                            <td>9</td>
+                            <td>MTD Target Sales, MTD Ach%, No. Customers As Per JCP, Distribution Achievement, Distribution MTD Achievement...</td>
+                            <td><span class="badge badge-warning">Medium</span></td>
+                        </tr>
+                        
+                        <tr>
+                            <td><strong>PU</strong></td>
+                            <td>PUFFS</td>
+                            <td>5</td>
+                            <td>MTD Target Sales, No. Customers As Per JCP, Distribution For The Day, Tgt Daily Sales, MTD Distribution Till Date</td>
+                            <td><span class="badge badge-info">Low</span></td>
+                        </tr>
+                        
+                        <tr>
+                            <td><strong>GB</strong></td>
+                            <td>GARLIC BREAD</td>
+                            <td>4</td>
+                            <td>No. Customers As Per JCP, Till Date Customers As Per JCP, Distribution For The Day, MTD Distribution Till Date</td>
+                            <td><span class="badge badge-info">Low</span></td>
+                        </tr>
+                        
+                        <tr>
+                            <td><strong>CB</strong></td>
+                            <td>BREAD CRUMB</td>
+                            <td>3</td>
+                            <td>No. Customers As Per JCP, Distribution For The Day, MTD Distribution Till Date</td>
+                            <td><span class="badge badge-info">Low</span></td>
+                        </tr>
+                        
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>Discrepancies by Parent Category (New Hierarchy)</h2>
+            <p style="margin-bottom: 15px; color: #64748b;">Parent categories in Sheet2 with data issues</p>
+            <div class="scrollable-table">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Parent Category</th>
+                            <th>Discrepancy Count</th>
+                            <th>Affected Categories</th>
+                            <th>Impact</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        
+                        <tr>
+                            <td><strong>Discontinued item</strong></td>
+                            <td>101</td>
+                            <td>SC, 99, BU, CC, PC, RL, AB, GB</td>
+                            <td>
+                                <div class="progress-bar">
+                                    <div class="progress-fill" style="width: 100%"></div>
+                                </div>
+                            </td>
+                        </tr>
+                        
+                        <tr>
+                            <td><strong>Bread</strong></td>
+                            <td>82</td>
+                            <td>SB, 99, BU, RL, AB, CB, GB</td>
+                            <td>
+                                <div class="progress-bar">
+                                    <div class="progress-fill" style="width: 100%"></div>
+                                </div>
+                            </td>
+                        </tr>
+                        
+                        <tr>
+                            <td><strong>Cakes</strong></td>
+                            <td>37</td>
+                            <td>SC, CC, PC</td>
+                            <td>
+                                <div class="progress-bar">
+                                    <div class="progress-fill" style="width: 50%"></div>
+                                </div>
+                            </td>
+                        </tr>
+                        
+                        <tr>
+                            <td><strong>Tortilla</strong></td>
+                            <td>24</td>
+                            <td>TF, TO</td>
+                            <td>
+                                <div class="progress-bar">
+                                    <div class="progress-fill" style="width: 32.432432432432435%"></div>
+                                </div>
+                            </td>
+                        </tr>
+                        
+                        <tr>
+                            <td><strong>Pastry</strong></td>
+                            <td>5</td>
+                            <td>PU</td>
+                            <td>
+                                <div class="progress-bar">
+                                    <div class="progress-fill" style="width: 6.756756756756757%"></div>
+                                </div>
+                            </td>
+                        </tr>
+                        
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>Detailed Discrepancies</h2>
+
+            <div class="tabs">
+                <button class="tab active" onclick="showTab('all')">All Discrepancies (148)</button>
+                <button class="tab" onclick="showTab('high')">High Impact</button>
+                <button class="tab" onclick="showTab('low')">Low Impact</button>
+            </div>
+
+            <div class="filter-section">
+                <select id="categoryFilter" onchange="filterTable()">
+                    <option value="">All Categories</option>
+                    <option value="TF">TF</option><option value="CC">CC</option><option value="AB">AB</option><option value="BU">BU</option><option value="SC">SC</option><option value="99">99</option><option value="CB">CB</option><option value="GB">GB</option><option value="PC">PC</option><option value="PU">PU</option><option value="RL">RL</option><option value="SB">SB</option><option value="TO">TO</option>
+                </select>
+                <select id="entityFilter" onchange="filterTable()">
+                    <option value="">All Entity Names</option>
+                    <option value="MTD Wastage %">MTD Wastage %</option><option value="MTD Net Sales">MTD Net Sales</option><option value="MTD Target Sales">MTD Target Sales</option><option value="MTD Ach%">MTD Ach%</option><option value="No. Customers As Per JCP">No. Customers As Per JCP</option><option value="Distribution Achievement">Distribution Achievement</option><option value="Till Date Customers As Per JCP">Till Date Customers As Per JCP</option><option value="Distribution MTD Achievement">Distribution MTD Achievement</option><option value="Over Selling">Over Selling</option><option value="Distribution For The Day">Distribution For The Day</option><option value="Net Sales SR">Net Sales SR</option><option value="Tgt Daily Sales">Tgt Daily Sales</option><option value="Achievement%">Achievement%</option><option value="Wastage Value">Wastage Value</option><option value="Wastage %">Wastage %</option><option value="MTD Wastage Value">MTD Wastage Value</option><option value="MTD Distribution Till Date">MTD Distribution Till Date</option>
+                </select>
+                <input type="text" id="searchInput" placeholder="Search..." onkeyup="filterTable()">
+            </div>
+
+            <div class="scrollable-table" style="max-height: 600px;">
+                <table id="discrepancyTable">
+                    <thead>
+                        <tr>
+                            <th>Route</th>
+                            <th>Category Code</th>
+                            <th>Category</th>
+                            <th>Entity Name</th>
+                            <th>Sheet1 Value</th>
+                            <th>Sheet2 Value</th>
+                            <th>Difference</th>
+                            <th>Diff %</th>
+                            <th>Parent Categories</th>
+                            <th>Brands</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        
+                        <tr data-category="TF" data-entity="MTD Wastage %" data-diff="313.01">
+                            <td>1001</td>
+                            <td><strong>TF</strong></td>
+                            <td>Fresh Tortilla</td>
+                            <td>MTD Wastage %</td>
+                            <td>76</td>
+                            <td>313.89</td>
+                            <td class="positive">+237.89</td>
+                            <td class="negative">313.01%</td>
+                            <td>Tortilla</td>
+                            <td>Yaumi</td>
+                        </tr>
+                        
+                        <tr data-category="CC" data-entity="MTD Wastage %" data-diff="177.81">
+                            <td>1001</td>
+                            <td><strong>CC</strong></td>
+                            <td>CUP CAKES</td>
+                            <td>MTD Wastage %</td>
+                            <td>27</td>
+                            <td>75.01</td>
+                            <td class="positive">+48.01</td>
+                            <td class="negative">177.81%</td>
+                            <td>Cakes, Discontinued item</td>
+                            <td>Yaumi</td>
+                        </tr>
+                        
+                        <tr data-category="AB" data-entity="MTD Wastage %" data-diff="128.71">
+                            <td>1001</td>
+                            <td><strong>AB</strong></td>
+                            <td>ARABIC BREAD</td>
+                            <td>MTD Wastage %</td>
+                            <td>14</td>
+                            <td>32.02</td>
+                            <td class="positive">+18.02</td>
+                            <td class="negative">128.71%</td>
+                            <td>Bread, Discontinued item</td>
+                            <td>Yaumi</td>
+                        </tr>
+                        
+                        <tr data-category="BU" data-entity="MTD Wastage %" data-diff="116">
+                            <td>1001</td>
+                            <td><strong>BU</strong></td>
+                            <td>BUNS</td>
+                            <td>MTD Wastage %</td>
+                            <td>13</td>
+                            <td>28.08</td>
+                            <td class="positive">+15.08</td>
+                            <td class="negative">116.00%</td>
+                            <td>Bread, Discontinued item</td>
+                            <td>Yaumi</td>
+                        </tr>
+                        
+                        <tr data-category="SC" data-entity="MTD Wastage %" data-diff="109.86">
+                            <td>1001</td>
+                            <td><strong>SC</strong></td>
+                            <td>SLICED CAKES</td>
+                            <td>MTD Wastage %</td>
+                            <td>7</td>
+                            <td>14.69</td>
+                            <td class="positive">+7.69</td>
+                            <td class="negative">109.86%</td>
+                            <td>Cakes, Discontinued item</td>
+                            <td>Yaumi</td>
+                        </tr>
+                        
+                        <tr data-category="99" data-entity="MTD Net Sales" data-diff="100">
+                            <td>1001</td>
+                            <td><strong>99</strong></td>
+                            <td>OTHERS</td>
+                            <td>MTD Net Sales</td>
+                            <td>-875</td>
+                            <td>0</td>
+                            <td class="positive">+875</td>
+                            <td class="negative">100.00%</td>
+                            <td>Bread, Discontinued item</td>
+                            <td>Yaumi, Goli</td>
+                        </tr>
+                        
+                        <tr data-category="99" data-entity="MTD Target Sales" data-diff="100">
+                            <td>1001</td>
+                            <td><strong>99</strong></td>
+                            <td>OTHERS</td>
+                            <td>MTD Target Sales</td>
+                            <td>903</td>
+                            <td>0</td>
+                            <td class="negative">-903</td>
+                            <td class="negative">-100.00%</td>
+                            <td>Bread, Discontinued item</td>
+                            <td>Yaumi, Goli</td>
+                        </tr>
+                        
+                        <tr data-category="99" data-entity="MTD Ach%" data-diff="100">
+                            <td>1001</td>
+                            <td><strong>99</strong></td>
+                            <td>OTHERS</td>
+                            <td>MTD Ach%</td>
+                            <td>-97</td>
+                            <td>0</td>
+                            <td class="positive">+97</td>
+                            <td class="negative">100.00%</td>
+                            <td>Bread, Discontinued item</td>
+                            <td>Yaumi, Goli</td>
+                        </tr>
+                        
+                        <tr data-category="99" data-entity="No. Customers As Per JCP" data-diff="100">
+                            <td>1001</td>
+                            <td><strong>99</strong></td>
+                            <td>OTHERS</td>
+                            <td>No. Customers As Per JCP</td>
+                            <td>19</td>
+                            <td>0</td>
+                            <td class="negative">-19</td>
+                            <td class="negative">-100.00%</td>
+                            <td>Bread, Discontinued item</td>
+                            <td>Yaumi, Goli</td>
+                        </tr>
+                        
+                        <tr data-category="AB" data-entity="No. Customers As Per JCP" data-diff="100">
+                            <td>1001</td>
+                            <td><strong>AB</strong></td>
+                            <td>ARABIC BREAD</td>
+                            <td>No. Customers As Per JCP</td>
+                            <td>19</td>
+                            <td>0</td>
+                            <td class="negative">-19</td>
+                            <td class="negative">-100.00%</td>
+                            <td>Bread, Discontinued item</td>
+                            <td>Yaumi</td>
+                        </tr>
+                        
+                        <tr data-category="BU" data-entity="No. Customers As Per JCP" data-diff="100">
+                            <td>1001</td>
+                            <td><strong>BU</strong></td>
+                            <td>BUNS</td>
+                            <td>No. Customers As Per JCP</td>
+                            <td>19</td>
+                            <td>0</td>
+                            <td class="negative">-19</td>
+                            <td class="negative">-100.00%</td>
+                            <td>Bread, Discontinued item</td>
+                            <td>Yaumi</td>
+                        </tr>
+                        
+                        <tr data-category="CB" data-entity="No. Customers As Per JCP" data-diff="100">
+                            <td>1001</td>
+                            <td><strong>CB</strong></td>
+                            <td>BREAD CRUMB</td>
+                            <td>No. Customers As Per JCP</td>
+                            <td>19</td>
+                            <td>0</td>
+                            <td class="negative">-19</td>
+                            <td class="negative">-100.00%</td>
+                            <td>Bread</td>
+                            <td>Yaumi</td>
+                        </tr>
+                        
+                        <tr data-category="CC" data-entity="No. Customers As Per JCP" data-diff="100">
+                            <td>1001</td>
+                            <td><strong>CC</strong></td>
+                            <td>CUP CAKES</td>
+                            <td>No. Customers As Per JCP</td>
+                            <td>19</td>
+                            <td>0</td>
+                            <td class="negative">-19</td>
+                            <td class="negative">-100.00%</td>
+                            <td>Cakes, Discontinued item</td>
+                            <td>Yaumi</td>
+                        </tr>
+                        
+                        <tr data-category="GB" data-entity="No. Customers As Per JCP" data-diff="100">
+                            <td>1001</td>
+                            <td><strong>GB</strong></td>
+                            <td>GARLIC BREAD</td>
+                            <td>No. Customers As Per JCP</td>
+                            <td>19</td>
+                            <td>0</td>
+                            <td class="negative">-19</td>
+                            <td class="negative">-100.00%</td>
+                            <td>Bread, Discontinued item</td>
+                            <td>Yaumi</td>
+                        </tr>
+                        
+                        <tr data-category="PC" data-entity="No. Customers As Per JCP" data-diff="100">
+                            <td>1001</td>
+                            <td><strong>PC</strong></td>
+                            <td>POUND CAKES</td>
+                            <td>No. Customers As Per JCP</td>
+                            <td>19</td>
+                            <td>0</td>
+                            <td class="negative">-19</td>
+                            <td class="negative">-100.00%</td>
+                            <td>Cakes, Discontinued item</td>
+                            <td>Yaumi</td>
+                        </tr>
+                        
+                        <tr data-category="PU" data-entity="No. Customers As Per JCP" data-diff="100">
+                            <td>1001</td>
+                            <td><strong>PU</strong></td>
+                            <td>PUFFS</td>
+                            <td>No. Customers As Per JCP</td>
+                            <td>19</td>
+                            <td>0</td>
+                            <td class="negative">-19</td>
+                            <td class="negative">-100.00%</td>
+                            <td>Pastry</td>
+                            <td>Yaumi</td>
+                        </tr>
+                        
+                        <tr data-category="RL" data-entity="No. Customers As Per JCP" data-diff="100">
+                            <td>1001</td>
+                            <td><strong>RL</strong></td>
+                            <td>ROLLS</td>
+                            <td>No. Customers As Per JCP</td>
+                            <td>19</td>
+                            <td>0</td>
+                            <td class="negative">-19</td>
+                            <td class="negative">-100.00%</td>
+                            <td>Bread, Discontinued item</td>
+                            <td>Yaumi</td>
+                        </tr>
+                        
+                        <tr data-category="SB" data-entity="No. Customers As Per JCP" data-diff="100">
+                            <td>1001</td>
+                            <td><strong>SB</strong></td>
+                            <td>SLICED BREAD</td>
+                            <td>No. Customers As Per JCP</td>
+                            <td>19</td>
+                            <td>0</td>
+                            <td class="negative">-19</td>
+                            <td class="negative">-100.00%</td>
+                            <td>Bread</td>
+                            <td>Yaumi</td>
+                        </tr>
+                        
+                        <tr data-category="SC" data-entity="No. Customers As Per JCP" data-diff="100">
+                            <td>1001</td>
+                            <td><strong>SC</strong></td>
+                            <td>SLICED CAKES</td>
+                            <td>No. Customers As Per JCP</td>
+                            <td>19</td>
+                            <td>0</td>
+                            <td class="negative">-19</td>
+                            <td class="negative">-100.00%</td>
+                            <td>Cakes, Discontinued item</td>
+                            <td>Yaumi</td>
+                        </tr>
+                        
+                        <tr data-category="TF" data-entity="No. Customers As Per JCP" data-diff="100">
+                            <td>1001</td>
+                            <td><strong>TF</strong></td>
+                            <td>Fresh Tortilla</td>
+                            <td>No. Customers As Per JCP</td>
+                            <td>19</td>
+                            <td>0</td>
+                            <td class="negative">-19</td>
+                            <td class="negative">-100.00%</td>
+                            <td>Tortilla</td>
+                            <td>Yaumi</td>
+                        </tr>
+                        
+                        <tr data-category="TO" data-entity="No. Customers As Per JCP" data-diff="100">
+                            <td>1001</td>
+                            <td><strong>TO</strong></td>
+                            <td>TORTILLA</td>
+                            <td>No. Customers As Per JCP</td>
+                            <td>19</td>
+                            <td>0</td>
+                            <td class="negative">-19</td>
+                            <td class="negative">-100.00%</td>
+                            <td>Tortilla</td>
+                            <td>Yaumi</td>
+                        </tr>
+                        
+                        <tr data-category="99" data-entity="Distribution Achievement" data-diff="100">
+                            <td>1001</td>
+                            <td><strong>99</strong></td>
+                            <td>OTHERS</td>
+                            <td>Distribution Achievement</td>
+                            <td>11</td>
+                            <td>0</td>
+                            <td class="negative">-11</td>
+                            <td class="negative">-100.00%</td>
+                            <td>Bread, Discontinued item</td>
+                            <td>Yaumi, Goli</td>
+                        </tr>
+                        
+                        <tr data-category="AB" data-entity="Distribution Achievement" data-diff="100">
+                            <td>1001</td>
+                            <td><strong>AB</strong></td>
+                            <td>ARABIC BREAD</td>
+                            <td>Distribution Achievement</td>
+                            <td>21</td>
+                            <td>0</td>
+                            <td class="negative">-21</td>
+                            <td class="negative">-100.00%</td>
+                            <td>Bread, Discontinued item</td>
+                            <td>Yaumi</td>
+                        </tr>
+                        
+                        <tr data-category="BU" data-entity="Distribution Achievement" data-diff="100">
+                            <td>1001</td>
+                            <td><strong>BU</strong></td>
+                            <td>BUNS</td>
+                            <td>Distribution Achievement</td>
+                            <td>37</td>
+                            <td>0</td>
+                            <td class="negative">-37</td>
+                            <td class="negative">-100.00%</td>
+                            <td>Bread, Discontinued item</td>
+                            <td>Yaumi</td>
+                        </tr>
+                        
+                        <tr data-category="CC" data-entity="Distribution Achievement" data-diff="100">
+                            <td>1001</td>
+                            <td><strong>CC</strong></td>
+                            <td>CUP CAKES</td>
+                            <td>Distribution Achievement</td>
+                            <td>11</td>
+                            <td>0</td>
+                            <td class="negative">-11</td>
+                            <td class="negative">-100.00%</td>
+                            <td>Cakes, Discontinued item</td>
+                            <td>Yaumi</td>
+                        </tr>
+                        
+                        <tr data-category="SB" data-entity="Distribution Achievement" data-diff="100">
+                            <td>1001</td>
+                            <td><strong>SB</strong></td>
+                            <td>SLICED BREAD</td>
+                            <td>Distribution Achievement</td>
+                            <td>26</td>
+                            <td>0</td>
+                            <td class="negative">-26</td>
+                            <td class="negative">-100.00%</td>
+                            <td>Bread</td>
+                            <td>Yaumi</td>
+                        </tr>
+                        
+                        <tr data-category="TF" data-entity="Distribution Achievement" data-diff="100">
+                            <td>1001</td>
+                            <td><strong>TF</strong></td>
+                            <td>Fresh Tortilla</td>
+                            <td>Distribution Achievement</td>
+                            <td>11</td>
+                            <td>0</td>
+                            <td class="negative">-11</td>
+                            <td class="negative">-100.00%</td>
+                            <td>Tortilla</td>
+                            <td>Yaumi</td>
+                        </tr>
+                        
+                        <tr data-category="TO" data-entity="Distribution Achievement" data-diff="100">
+                            <td>1001</td>
+                            <td><strong>TO</strong></td>
+                            <td>TORTILLA</td>
+                            <td>Distribution Achievement</td>
+                            <td>5</td>
+                            <td>0</td>
+                            <td class="negative">-5</td>
+                            <td class="negative">-100.00%</td>
+                            <td>Tortilla</td>
+                            <td>Yaumi</td>
+                        </tr>
+                        
+                        <tr data-category="99" data-entity="Till Date Customers As Per JCP" data-diff="100">
+                            <td>1001</td>
+                            <td><strong>99</strong></td>
+                            <td>OTHERS</td>
+                            <td>Till Date Customers As Per JCP</td>
+                            <td>71</td>
+                            <td>142</td>
+                            <td class="positive">+71</td>
+                            <td class="negative">100.00%</td>
+                            <td>Bread, Discontinued item</td>
+                            <td>Yaumi, Goli</td>
+                        </tr>
+                        
+                        <tr data-category="AB" data-entity="Till Date Customers As Per JCP" data-diff="100">
+                            <td>1001</td>
+                            <td><strong>AB</strong></td>
+                            <td>ARABIC BREAD</td>
+                            <td>Till Date Customers As Per JCP</td>
+                            <td>71</td>
+                            <td>142</td>
+                            <td class="positive">+71</td>
+                            <td class="negative">100.00%</td>
+                            <td>Bread, Discontinued item</td>
+                            <td>Yaumi</td>
+                        </tr>
+                        
+                        <tr data-category="BU" data-entity="Till Date Customers As Per JCP" data-diff="100">
+                            <td>1001</td>
+                            <td><strong>BU</strong></td>
+                            <td>BUNS</td>
+                            <td>Till Date Customers As Per JCP</td>
+                            <td>71</td>
+                            <td>142</td>
+                            <td class="positive">+71</td>
+                            <td class="negative">100.00%</td>
+                            <td>Bread, Discontinued item</td>
+                            <td>Yaumi</td>
+                        </tr>
+                        
+                        <tr data-category="CC" data-entity="Till Date Customers As Per JCP" data-diff="100">
+                            <td>1001</td>
+                            <td><strong>CC</strong></td>
+                            <td>CUP CAKES</td>
+                            <td>Till Date Customers As Per JCP</td>
+                            <td>71</td>
+                            <td>142</td>
+                            <td class="positive">+71</td>
+                            <td class="negative">100.00%</td>
+                            <td>Cakes, Discontinued item</td>
+                            <td>Yaumi</td>
+                        </tr>
+                        
+                        <tr data-category="GB" data-entity="Till Date Customers As Per JCP" data-diff="100">
+                            <td>1001</td>
+                            <td><strong>GB</strong></td>
+                            <td>GARLIC BREAD</td>
+                            <td>Till Date Customers As Per JCP</td>
+                            <td>71</td>
+                            <td>142</td>
+                            <td class="positive">+71</td>
+                            <td class="negative">100.00%</td>
+                            <td>Bread, Discontinued item</td>
+                            <td>Yaumi</td>
+                        </tr>
+                        
+                        <tr data-category="PC" data-entity="Till Date Customers As Per JCP" data-diff="100">
+                            <td>1001</td>
+                            <td><strong>PC</strong></td>
+                            <td>POUND CAKES</td>
+                            <td>Till Date Customers As Per JCP</td>
+                            <td>71</td>
+                            <td>142</td>
+                            <td class="positive">+71</td>
+                            <td class="negative">100.00%</td>
+                            <td>Cakes, Discontinued item</td>
+                            <td>Yaumi</td>
+                        </tr>
+                        
+                        <tr data-category="RL" data-entity="Till Date Customers As Per JCP" data-diff="100">
+                            <td>1001</td>
+                            <td><strong>RL</strong></td>
+                            <td>ROLLS</td>
+                            <td>Till Date Customers As Per JCP</td>
+                            <td>71</td>
+                            <td>142</td>
+                            <td class="positive">+71</td>
+                            <td class="negative">100.00%</td>
+                            <td>Bread, Discontinued item</td>
+                            <td>Yaumi</td>
+                        </tr>
+                        
+                        <tr data-category="SC" data-entity="Till Date Customers As Per JCP" data-diff="100">
+                            <td>1001</td>
+                            <td><strong>SC</strong></td>
+                            <td>SLICED CAKES</td>
+                            <td>Till Date Customers As Per JCP</td>
+                            <td>71</td>
+                            <td>142</td>
+                            <td class="positive">+71</td>
+                            <td class="negative">100.00%</td>
+                            <td>Cakes, Discontinued item</td>
+                            <td>Yaumi</td>
+                        </tr>
+                        
+                        <tr data-category="99" data-entity="Distribution MTD Achievement" data-diff="100">
+                            <td>1001</td>
+                            <td><strong>99</strong></td>
+                            <td>OTHERS</td>
+                            <td>Distribution MTD Achievement</td>
+                            <td>13</td>
+                            <td>0</td>
+                            <td class="negative">-13</td>
+                            <td class="negative">-100.00%</td>
+                            <td>Bread, Discontinued item</td>
+                            <td>Yaumi, Goli</td>
+                        </tr>
+                        
+                        <tr data-category="99" data-entity="Over Selling" data-diff="100">
+                            <td>1001</td>
+                            <td><strong>99</strong></td>
+                            <td>OTHERS</td>
+                            <td>Over Selling</td>
+                            <td>3</td>
+                            <td>0</td>
+                            <td class="negative">-3</td>
+                            <td class="negative">-100.00%</td>
+                            <td>Bread, Discontinued item</td>
+                            <td>Yaumi, Goli</td>
+                        </tr>
+                        
+                        <tr data-category="99" data-entity="Distribution For The Day" data-diff="100">
+                            <td>1001</td>
+                            <td><strong>99</strong></td>
+                            <td>OTHERS</td>
+                            <td>Distribution For The Day</td>
+                            <td>17</td>
+                            <td>0</td>
+                            <td class="negative">-17</td>
+                            <td class="negative">-100.00%</td>
+                            <td>Bread, Discontinued item</td>
+                            <td>Yaumi, Goli</td>
+                        </tr>
+                        
+                        <tr data-category="CB" data-entity="Distribution For The Day" data-diff="100">
+                            <td>1001</td>
+                            <td><strong>CB</strong></td>
+                            <td>BREAD CRUMB</td>
+                            <td>Distribution For The Day</td>
+                            <td>19</td>
+                            <td>0</td>
+                            <td class="negative">-19</td>
+                            <td class="negative">-100.00%</td>
+                            <td>Bread</td>
+                            <td>Yaumi</td>
+                        </tr>
+                        
+                        <tr data-category="GB" data-entity="Distribution For The Day" data-diff="100">
+                            <td>1001</td>
+                            <td><strong>GB</strong></td>
+                            <td>GARLIC BREAD</td>
+                            <td>Distribution For The Day</td>
+                            <td>19</td>
+                            <td>0</td>
+                            <td class="negative">-19</td>
+                            <td class="negative">-100.00%</td>
+                            <td>Bread, Discontinued item</td>
+                            <td>Yaumi</td>
+                        </tr>
+                        
+                        <tr data-category="PC" data-entity="Distribution For The Day" data-diff="100">
+                            <td>1001</td>
+                            <td><strong>PC</strong></td>
+                            <td>POUND CAKES</td>
+                            <td>Distribution For The Day</td>
+                            <td>19</td>
+                            <td>0</td>
+                            <td class="negative">-19</td>
+                            <td class="negative">-100.00%</td>
+                            <td>Cakes, Discontinued item</td>
+                            <td>Yaumi</td>
+                        </tr>
+                        
+                        <tr data-category="PU" data-entity="Distribution For The Day" data-diff="100">
+                            <td>1001</td>
+                            <td><strong>PU</strong></td>
+                            <td>PUFFS</td>
+                            <td>Distribution For The Day</td>
+                            <td>19</td>
+                            <td>0</td>
+                            <td class="negative">-19</td>
+                            <td class="negative">-100.00%</td>
+                            <td>Pastry</td>
+                            <td>Yaumi</td>
+                        </tr>
+                        
+                        <tr data-category="RL" data-entity="Distribution For The Day" data-diff="100">
+                            <td>1001</td>
+                            <td><strong>RL</strong></td>
+                            <td>ROLLS</td>
+                            <td>Distribution For The Day</td>
+                            <td>19</td>
+                            <td>0</td>
+                            <td class="negative">-19</td>
+                            <td class="negative">-100.00%</td>
+                            <td>Bread, Discontinued item</td>
+                            <td>Yaumi</td>
+                        </tr>
+                        
+                        <tr data-category="99" data-entity="Net Sales SR" data-diff="100">
+                            <td>1001</td>
+                            <td><strong>99</strong></td>
+                            <td>OTHERS</td>
+                            <td>Net Sales SR</td>
+                            <td>-89</td>
+                            <td>0</td>
+                            <td class="positive">+89</td>
+                            <td class="negative">100.00%</td>
+                            <td>Bread, Discontinued item</td>
+                            <td>Yaumi, Goli</td>
+                        </tr>
+                        
+                        <tr data-category="99" data-entity="Tgt Daily Sales" data-diff="100">
+                            <td>1001</td>
+                            <td><strong>99</strong></td>
+                            <td>OTHERS</td>
+                            <td>Tgt Daily Sales</td>
+                            <td>452</td>
+                            <td>0</td>
+                            <td class="negative">-452</td>
+                            <td class="negative">-100.00%</td>
+                            <td>Bread, Discontinued item</td>
+                            <td>Yaumi, Goli</td>
+                        </tr>
+                        
+                        <tr data-category="99" data-entity="Achievement%" data-diff="100">
+                            <td>1001</td>
+                            <td><strong>99</strong></td>
+                            <td>OTHERS</td>
+                            <td>Achievement%</td>
+                            <td>-20</td>
+                            <td>0</td>
+                            <td class="positive">+20</td>
+                            <td class="negative">100.00%</td>
+                            <td>Bread, Discontinued item</td>
+                            <td>Yaumi, Goli</td>
+                        </tr>
+                        
+                        <tr data-category="99" data-entity="Wastage Value" data-diff="100">
+                            <td>1001</td>
+                            <td><strong>99</strong></td>
+                            <td>OTHERS</td>
+                            <td>Wastage Value</td>
+                            <td>203</td>
+                            <td>0</td>
+                            <td class="negative">-203</td>
+                            <td class="negative">-100.00%</td>
+                            <td>Bread, Discontinued item</td>
+                            <td>Yaumi, Goli</td>
+                        </tr>
+                        
+                        <tr data-category="99" data-entity="Wastage %" data-diff="100">
+                            <td>1001</td>
+                            <td><strong>99</strong></td>
+                            <td>OTHERS</td>
+                            <td>Wastage %</td>
+                            <td>178</td>
+                            <td>0</td>
+                            <td class="negative">-178</td>
+                            <td class="negative">-100.00%</td>
+                            <td>Bread, Discontinued item</td>
+                            <td>Yaumi, Goli</td>
+                        </tr>
+                        
+                        <tr data-category="99" data-entity="MTD Wastage Value" data-diff="100">
+                            <td>1001</td>
+                            <td><strong>99</strong></td>
+                            <td>OTHERS</td>
+                            <td>MTD Wastage Value</td>
+                            <td>1,557</td>
+                            <td>0</td>
+                            <td class="negative">-1,557</td>
+                            <td class="negative">-100.00%</td>
+                            <td>Bread, Discontinued item</td>
+                            <td>Yaumi, Goli</td>
+                        </tr>
+                        
+                        <tr data-category="99" data-entity="MTD Wastage %" data-diff="100">
+                            <td>1001</td>
+                            <td><strong>99</strong></td>
+                            <td>OTHERS</td>
+                            <td>MTD Wastage %</td>
+                            <td>228</td>
+                            <td>0</td>
+                            <td class="negative">-228</td>
+                            <td class="negative">-100.00%</td>
+                            <td>Bread, Discontinued item</td>
+                            <td>Yaumi, Goli</td>
+                        </tr>
+                        
+                        <tr data-category="SC" data-entity="Distribution For The Day" data-diff="100">
+                            <td>1001</td>
+                            <td><strong>SC</strong></td>
+                            <td>SLICED CAKES</td>
+                            <td>Distribution For The Day</td>
+                            <td>19</td>
+                            <td>0</td>
+                            <td class="negative">-19</td>
+                            <td class="negative">-100.00%</td>
+                            <td>Cakes, Discontinued item</td>
+                            <td>Yaumi</td>
+                        </tr>
+                        
+                        <tr data-category="99" data-entity="MTD Distribution Till Date" data-diff="100">
+                            <td>1001</td>
+                            <td><strong>99</strong></td>
+                            <td>OTHERS</td>
+                            <td>MTD Distribution Till Date</td>
+                            <td>55</td>
+                            <td>0</td>
+                            <td class="negative">-55</td>
+                            <td class="negative">-100.00%</td>
+                            <td>Bread, Discontinued item</td>
+                            <td>Yaumi, Goli</td>
+                        </tr>
+                        
+                        <tr data-category="CB" data-entity="MTD Distribution Till Date" data-diff="100">
+                            <td>1001</td>
+                            <td><strong>CB</strong></td>
+                            <td>BREAD CRUMB</td>
+                            <td>MTD Distribution Till Date</td>
+                            <td>64</td>
+                            <td>0</td>
+                            <td class="negative">-64</td>
+                            <td class="negative">-100.00%</td>
+                            <td>Bread</td>
+                            <td>Yaumi</td>
+                        </tr>
+                        
+                        <tr data-category="GB" data-entity="MTD Distribution Till Date" data-diff="100">
+                            <td>1001</td>
+                            <td><strong>GB</strong></td>
+                            <td>GARLIC BREAD</td>
+                            <td>MTD Distribution Till Date</td>
+                            <td>64</td>
+                            <td>0</td>
+                            <td class="negative">-64</td>
+                            <td class="negative">-100.00%</td>
+                            <td>Bread, Discontinued item</td>
+                            <td>Yaumi</td>
+                        </tr>
+                        
+                        <tr data-category="PC" data-entity="MTD Distribution Till Date" data-diff="100">
+                            <td>1001</td>
+                            <td><strong>PC</strong></td>
+                            <td>POUND CAKES</td>
+                            <td>MTD Distribution Till Date</td>
+                            <td>64</td>
+                            <td>0</td>
+                            <td class="negative">-64</td>
+                            <td class="negative">-100.00%</td>
+                            <td>Cakes, Discontinued item</td>
+                            <td>Yaumi</td>
+                        </tr>
+                        
+                        <tr data-category="PU" data-entity="MTD Distribution Till Date" data-diff="100">
+                            <td>1001</td>
+                            <td><strong>PU</strong></td>
+                            <td>PUFFS</td>
+                            <td>MTD Distribution Till Date</td>
+                            <td>64</td>
+                            <td>0</td>
+                            <td class="negative">-64</td>
+                            <td class="negative">-100.00%</td>
+                            <td>Pastry</td>
+                            <td>Yaumi</td>
+                        </tr>
+                        
+                        <tr data-category="RL" data-entity="MTD Distribution Till Date" data-diff="100">
+                            <td>1001</td>
+                            <td><strong>RL</strong></td>
+                            <td>ROLLS</td>
+                            <td>MTD Distribution Till Date</td>
+                            <td>64</td>
+                            <td>0</td>
+                            <td class="negative">-64</td>
+                            <td class="negative">-100.00%</td>
+                            <td>Bread, Discontinued item</td>
+                            <td>Yaumi</td>
+                        </tr>
+                        
+                        <tr data-category="TO" data-entity="MTD Distribution Till Date" data-diff="98.41">
+                            <td>1001</td>
+                            <td><strong>TO</strong></td>
+                            <td>TORTILLA</td>
+                            <td>MTD Distribution Till Date</td>
+                            <td>63</td>
+                            <td>1</td>
+                            <td class="negative">-62</td>
+                            <td class="negative">-98.41%</td>
+                            <td>Tortilla</td>
+                            <td>Yaumi</td>
+                        </tr>
+                        
+                        <tr data-category="SC" data-entity="MTD Distribution Till Date" data-diff="96.77">
+                            <td>1001</td>
+                            <td><strong>SC</strong></td>
+                            <td>SLICED CAKES</td>
+                            <td>MTD Distribution Till Date</td>
+                            <td>62</td>
+                            <td>2</td>
+                            <td class="negative">-60</td>
+                            <td class="negative">-96.77%</td>
+                            <td>Cakes, Discontinued item</td>
+                            <td>Yaumi</td>
+                        </tr>
+                        
+                        <tr data-category="CC" data-entity="MTD Distribution Till Date" data-diff="95.08">
+                            <td>1001</td>
+                            <td><strong>CC</strong></td>
+                            <td>CUP CAKES</td>
+                            <td>MTD Distribution Till Date</td>
+                            <td>61</td>
+                            <td>3</td>
+                            <td class="negative">-58</td>
+                            <td class="negative">-95.08%</td>
+                            <td>Cakes, Discontinued item</td>
+                            <td>Yaumi</td>
+                        </tr>
+                        
+                        <tr data-category="TO" data-entity="Distribution For The Day" data-diff="94.44">
+                            <td>1001</td>
+                            <td><strong>TO</strong></td>
+                            <td>TORTILLA</td>
+                            <td>Distribution For The Day</td>
+                            <td>18</td>
+                            <td>1</td>
+                            <td class="negative">-17</td>
+                            <td class="negative">-94.44%</td>
+                            <td>Tortilla</td>
+                            <td>Yaumi</td>
+                        </tr>
+                        
+                        <tr data-category="AB" data-entity="MTD Distribution Till Date" data-diff="91.53">
+                            <td>1001</td>
+                            <td><strong>AB</strong></td>
+                            <td>ARABIC BREAD</td>
+                            <td>MTD Distribution Till Date</td>
+                            <td>59</td>
+                            <td>5</td>
+                            <td class="negative">-54</td>
+                            <td class="negative">-91.53%</td>
+                            <td>Bread, Discontinued item</td>
+                            <td>Yaumi</td>
+                        </tr>
+                        
+                        <tr data-category="TF" data-entity="MTD Distribution Till Date" data-diff="91.53">
+                            <td>1001</td>
+                            <td><strong>TF</strong></td>
+                            <td>Fresh Tortilla</td>
+                            <td>MTD Distribution Till Date</td>
+                            <td>59</td>
+                            <td>5</td>
+                            <td class="negative">-54</td>
+                            <td class="negative">-91.53%</td>
+                            <td>Tortilla</td>
+                            <td>Yaumi</td>
+                        </tr>
+                        
+                        <tr data-category="CC" data-entity="Distribution For The Day" data-diff="88.24">
+                            <td>1001</td>
+                            <td><strong>CC</strong></td>
+                            <td>CUP CAKES</td>
+                            <td>Distribution For The Day</td>
+                            <td>17</td>
+                            <td>2</td>
+                            <td class="negative">-15</td>
+                            <td class="negative">-88.24%</td>
+                            <td>Cakes, Discontinued item</td>
+                            <td>Yaumi</td>
+                        </tr>
+                        
+                        <tr data-category="TF" data-entity="Distribution For The Day" data-diff="88.24">
+                            <td>1001</td>
+                            <td><strong>TF</strong></td>
+                            <td>Fresh Tortilla</td>
+                            <td>Distribution For The Day</td>
+                            <td>17</td>
+                            <td>2</td>
+                            <td class="negative">-15</td>
+                            <td class="negative">-88.24%</td>
+                            <td>Tortilla</td>
+                            <td>Yaumi</td>
+                        </tr>
+                        
+                        <tr data-category="BU" data-entity="MTD Distribution Till Date" data-diff="76.92">
+                            <td>1001</td>
+                            <td><strong>BU</strong></td>
+                            <td>BUNS</td>
+                            <td>MTD Distribution Till Date</td>
+                            <td>52</td>
+                            <td>12</td>
+                            <td class="negative">-40</td>
+                            <td class="negative">-76.92%</td>
+                            <td>Bread, Discontinued item</td>
+                            <td>Yaumi</td>
+                        </tr>
+                        
+                        <tr data-category="AB" data-entity="Distribution For The Day" data-diff="73.33">
+                            <td>1001</td>
+                            <td><strong>AB</strong></td>
+                            <td>ARABIC BREAD</td>
+                            <td>Distribution For The Day</td>
+                            <td>15</td>
+                            <td>4</td>
+                            <td class="negative">-11</td>
+                            <td class="negative">-73.33%</td>
+                            <td>Bread, Discontinued item</td>
+                            <td>Yaumi</td>
+                        </tr>
+                        
+                        <tr data-category="SB" data-entity="Distribution For The Day" data-diff="64.29">
+                            <td>1001</td>
+                            <td><strong>SB</strong></td>
+                            <td>SLICED BREAD</td>
+                            <td>Distribution For The Day</td>
+                            <td>14</td>
+                            <td>5</td>
+                            <td class="negative">-9</td>
+                            <td class="negative">-64.29%</td>
+                            <td>Bread</td>
+                            <td>Yaumi</td>
+                        </tr>
+                        
+                        <tr data-category="SB" data-entity="MTD Distribution Till Date" data-diff="54.55">
+                            <td>1001</td>
+                            <td><strong>SB</strong></td>
+                            <td>SLICED BREAD</td>
+                            <td>MTD Distribution Till Date</td>
+                            <td>44</td>
+                            <td>20</td>
+                            <td class="negative">-24</td>
+                            <td class="negative">-54.55%</td>
+                            <td>Bread</td>
+                            <td>Yaumi</td>
+                        </tr>
+                        
+                        <tr data-category="BU" data-entity="Distribution For The Day" data-diff="41.67">
+                            <td>1001</td>
+                            <td><strong>BU</strong></td>
+                            <td>BUNS</td>
+                            <td>Distribution For The Day</td>
+                            <td>12</td>
+                            <td>7</td>
+                            <td class="negative">-5</td>
+                            <td class="negative">-41.67%</td>
+                            <td>Bread, Discontinued item</td>
+                            <td>Yaumi</td>
+                        </tr>
+                        
+                        <tr data-category="TO" data-entity="Distribution MTD Achievement" data-diff="41">
+                            <td>1001</td>
+                            <td><strong>TO</strong></td>
+                            <td>TORTILLA</td>
+                            <td>Distribution MTD Achievement</td>
+                            <td>1</td>
+                            <td>1.41</td>
+                            <td class="positive">+0.41</td>
+                            <td class="negative">41.00%</td>
+                            <td>Tortilla</td>
+                            <td>Yaumi</td>
+                        </tr>
+                        
+                        <tr data-category="RL" data-entity="MTD Target Sales" data-diff="27.37">
+                            <td>1001</td>
+                            <td><strong>RL</strong></td>
+                            <td>ROLLS</td>
+                            <td>MTD Target Sales</td>
+                            <td>30</td>
+                            <td>38.21</td>
+                            <td class="positive">+8.21</td>
+                            <td class="negative">27.37%</td>
+                            <td>Bread, Discontinued item</td>
+                            <td>Yaumi</td>
+                        </tr>
+                        
+                        <tr data-category="RL" data-entity="Tgt Daily Sales" data-diff="27.33">
+                            <td>1001</td>
+                            <td><strong>RL</strong></td>
+                            <td>ROLLS</td>
+                            <td>Tgt Daily Sales</td>
+                            <td>15</td>
+                            <td>19.1</td>
+                            <td class="positive">+4.1</td>
+                            <td class="negative">27.33%</td>
+                            <td>Bread, Discontinued item</td>
+                            <td>Yaumi</td>
+                        </tr>
+                        
+                        <tr data-category="AB" data-entity="Wastage %" data-diff="26.75">
+                            <td>1001</td>
+                            <td><strong>AB</strong></td>
+                            <td>ARABIC BREAD</td>
+                            <td>Wastage %</td>
+                            <td>20</td>
+                            <td>25.35</td>
+                            <td class="positive">+5.35</td>
+                            <td class="negative">26.75%</td>
+                            <td>Bread, Discontinued item</td>
+                            <td>Yaumi</td>
+                        </tr>
+                        
+                        <tr data-category="SB" data-entity="MTD Wastage %" data-diff="17">
+                            <td>1001</td>
+                            <td><strong>SB</strong></td>
+                            <td>SLICED BREAD</td>
+                            <td>MTD Wastage %</td>
+                            <td>13</td>
+                            <td>15.21</td>
+                            <td class="positive">+2.21</td>
+                            <td class="negative">17.00%</td>
+                            <td>Bread</td>
+                            <td>Yaumi</td>
+                        </tr>
+                        
+                        <tr data-category="SB" data-entity="Wastage %" data-diff="16.92">
+                            <td>1001</td>
+                            <td><strong>SB</strong></td>
+                            <td>SLICED BREAD</td>
+                            <td>Wastage %</td>
+                            <td>13</td>
+                            <td>15.2</td>
+                            <td class="positive">+2.2</td>
+                            <td class="negative">16.92%</td>
+                            <td>Bread</td>
+                            <td>Yaumi</td>
+                        </tr>
+                        
+                        <tr data-category="RL" data-entity="Achievement%" data-diff="13.93">
+                            <td>1001</td>
+                            <td><strong>RL</strong></td>
+                            <td>ROLLS</td>
+                            <td>Achievement%</td>
+                            <td>-156</td>
+                            <td>-134.27</td>
+                            <td class="positive">+21.73</td>
+                            <td class="negative">13.93%</td>
+                            <td>Bread, Discontinued item</td>
+                            <td>Yaumi</td>
+                        </tr>
+                        
+                        <tr data-category="RL" data-entity="MTD Ach%" data-diff="13.92">
+                            <td>1001</td>
+                            <td><strong>RL</strong></td>
+                            <td>ROLLS</td>
+                            <td>MTD Ach%</td>
+                            <td>-78</td>
+                            <td>-67.14</td>
+                            <td class="positive">+10.86</td>
+                            <td class="negative">13.92%</td>
+                            <td>Bread, Discontinued item</td>
+                            <td>Yaumi</td>
+                        </tr>
+                        
+                        <tr data-category="RL" data-entity="MTD Net Sales" data-diff="11.52">
+                            <td>1001</td>
+                            <td><strong>RL</strong></td>
+                            <td>ROLLS</td>
+                            <td>MTD Net Sales</td>
+                            <td>-23</td>
+                            <td>-25.65</td>
+                            <td class="negative">-2.65</td>
+                            <td class="negative">-11.52%</td>
+                            <td>Bread, Discontinued item</td>
+                            <td>Yaumi</td>
+                        </tr>
+                        
+                        <tr data-category="RL" data-entity="Net Sales SR" data-diff="11.52">
+                            <td>1001</td>
+                            <td><strong>RL</strong></td>
+                            <td>ROLLS</td>
+                            <td>Net Sales SR</td>
+                            <td>-23</td>
+                            <td>-25.65</td>
+                            <td class="negative">-2.65</td>
+                            <td class="negative">-11.52%</td>
+                            <td>Bread, Discontinued item</td>
+                            <td>Yaumi</td>
+                        </tr>
+                        
+                        <tr data-category="RL" data-entity="Wastage Value" data-diff="11.52">
+                            <td>1001</td>
+                            <td><strong>RL</strong></td>
+                            <td>ROLLS</td>
+                            <td>Wastage Value</td>
+                            <td>23</td>
+                            <td>25.65</td>
+                            <td class="positive">+2.65</td>
+                            <td class="negative">11.52%</td>
+                            <td>Bread, Discontinued item</td>
+                            <td>Yaumi</td>
+                        </tr>
+                        
+                        <tr data-category="RL" data-entity="MTD Wastage Value" data-diff="11.52">
+                            <td>1001</td>
+                            <td><strong>RL</strong></td>
+                            <td>ROLLS</td>
+                            <td>MTD Wastage Value</td>
+                            <td>23</td>
+                            <td>25.65</td>
+                            <td class="positive">+2.65</td>
+                            <td class="negative">11.52%</td>
+                            <td>Bread, Discontinued item</td>
+                            <td>Yaumi</td>
+                        </tr>
+                        
+                        <tr data-category="TF" data-entity="Wastage %" data-diff="10.71">
+                            <td>1001</td>
+                            <td><strong>TF</strong></td>
+                            <td>Fresh Tortilla</td>
+                            <td>Wastage %</td>
+                            <td>112</td>
+                            <td>100</td>
+                            <td class="negative">-12</td>
+                            <td class="negative">-10.71%</td>
+                            <td>Tortilla</td>
+                            <td>Yaumi</td>
+                        </tr>
+                        
+                        <tr data-category="BU" data-entity="Wastage %" data-diff="10.41">
+                            <td>1001</td>
+                            <td><strong>BU</strong></td>
+                            <td>BUNS</td>
+                            <td>Wastage %</td>
+                            <td>17</td>
+                            <td>18.77</td>
+                            <td class="positive">+1.77</td>
+                            <td class="negative">10.41%</td>
+                            <td>Bread, Discontinued item</td>
+                            <td>Yaumi</td>
+                        </tr>
+                        
+                        <tr data-category="SC" data-entity="MTD Wastage Value" data-diff="7.5">
+                            <td>1001</td>
+                            <td><strong>SC</strong></td>
+                            <td>SLICED CAKES</td>
+                            <td>MTD Wastage Value</td>
+                            <td>4</td>
+                            <td>3.7</td>
+                            <td class="negative">-0.3</td>
+                            <td class="badge-warning">-7.50%</td>
+                            <td>Cakes, Discontinued item</td>
+                            <td>Yaumi</td>
+                        </tr>
+                        
+                        <tr data-category="PC" data-entity="Net Sales SR" data-diff="7">
+                            <td>1001</td>
+                            <td><strong>PC</strong></td>
+                            <td>POUND CAKES</td>
+                            <td>Net Sales SR</td>
+                            <td>-6</td>
+                            <td>-6.42</td>
+                            <td class="negative">-0.42</td>
+                            <td class="badge-warning">-7.00%</td>
+                            <td>Cakes, Discontinued item</td>
+                            <td>Yaumi</td>
+                        </tr>
+                        
+                        <tr data-category="PC" data-entity="Wastage Value" data-diff="7">
+                            <td>1001</td>
+                            <td><strong>PC</strong></td>
+                            <td>POUND CAKES</td>
+                            <td>Wastage Value</td>
+                            <td>6</td>
+                            <td>6.42</td>
+                            <td class="positive">+0.42</td>
+                            <td class="badge-warning">7.00%</td>
+                            <td>Cakes, Discontinued item</td>
+                            <td>Yaumi</td>
+                        </tr>
+                        
+                        <tr data-category="SC" data-entity="Distribution MTD Achievement" data-diff="6">
+                            <td>1001</td>
+                            <td><strong>SC</strong></td>
+                            <td>SLICED CAKES</td>
+                            <td>Distribution MTD Achievement</td>
+                            <td>3</td>
+                            <td>2.82</td>
+                            <td class="negative">-0.18</td>
+                            <td class="badge-warning">-6.00%</td>
+                            <td>Cakes, Discontinued item</td>
+                            <td>Yaumi</td>
+                        </tr>
+                        
+                        <tr data-category="CC" data-entity="Distribution MTD Achievement" data-diff="5.75">
+                            <td>1001</td>
+                            <td><strong>CC</strong></td>
+                            <td>CUP CAKES</td>
+                            <td>Distribution MTD Achievement</td>
+                            <td>4</td>
+                            <td>4.23</td>
+                            <td class="positive">+0.23</td>
+                            <td class="badge-warning">5.75%</td>
+                            <td>Cakes, Discontinued item</td>
+                            <td>Yaumi</td>
+                        </tr>
+                        
+                        <tr data-category="BU" data-entity="Wastage Value" data-diff="4.64">
+                            <td>1001</td>
+                            <td><strong>BU</strong></td>
+                            <td>BUNS</td>
+                            <td>Wastage Value</td>
+                            <td>50</td>
+                            <td>47.68</td>
+                            <td class="negative">-2.32</td>
+                            <td class="badge-warning">-4.64%</td>
+                            <td>Bread, Discontinued item</td>
+                            <td>Yaumi</td>
+                        </tr>
+                        
+                        <tr data-category="BU" data-entity="Achievement%" data-diff="3.53">
+                            <td>1001</td>
+                            <td><strong>BU</strong></td>
+                            <td>BUNS</td>
+                            <td>Achievement%</td>
+                            <td>144</td>
+                            <td>149.09</td>
+                            <td class="positive">+5.09</td>
+                            <td class="badge-warning">3.53%</td>
+                            <td>Bread, Discontinued item</td>
+                            <td>Yaumi</td>
+                        </tr>
+                        
+                        <tr data-category="BU" data-entity="MTD Ach%" data-diff="3.16">
+                            <td>1001</td>
+                            <td><strong>BU</strong></td>
+                            <td>BUNS</td>
+                            <td>MTD Ach%</td>
+                            <td>148</td>
+                            <td>152.68</td>
+                            <td class="positive">+4.68</td>
+                            <td class="badge-warning">3.16%</td>
+                            <td>Bread, Discontinued item</td>
+                            <td>Yaumi</td>
+                        </tr>
+                        
+                        <tr data-category="PU" data-entity="Tgt Daily Sales" data-diff="2.82">
+                            <td>1001</td>
+                            <td><strong>PU</strong></td>
+                            <td>PUFFS</td>
+                            <td>Tgt Daily Sales</td>
+                            <td>17</td>
+                            <td>16.52</td>
+                            <td class="negative">-0.48</td>
+                            <td class="badge-warning">-2.82%</td>
+                            <td>Pastry</td>
+                            <td>Yaumi</td>
+                        </tr>
+                        
+                        <tr data-category="BU" data-entity="Tgt Daily Sales" data-diff="2.63">
+                            <td>1001</td>
+                            <td><strong>BU</strong></td>
+                            <td>BUNS</td>
+                            <td>Tgt Daily Sales</td>
+                            <td>175</td>
+                            <td>170.39</td>
+                            <td class="negative">-4.61</td>
+                            <td class="badge-warning">-2.63%</td>
+                            <td>Bread, Discontinued item</td>
+                            <td>Yaumi</td>
+                        </tr>
+                        
+                        <tr data-category="BU" data-entity="MTD Wastage Value" data-diff="2.61">
+                            <td>1001</td>
+                            <td><strong>BU</strong></td>
+                            <td>BUNS</td>
+                            <td>MTD Wastage Value</td>
+                            <td>75</td>
+                            <td>73.04</td>
+                            <td class="negative">-1.96</td>
+                            <td class="badge-warning">-2.61%</td>
+                            <td>Bread, Discontinued item</td>
+                            <td>Yaumi</td>
+                        </tr>
+                        
+                        <tr data-category="BU" data-entity="MTD Target Sales" data-diff="2.36">
+                            <td>1001</td>
+                            <td><strong>BU</strong></td>
+                            <td>BUNS</td>
+                            <td>MTD Target Sales</td>
+                            <td>349</td>
+                            <td>340.78</td>
+                            <td class="negative">-8.22</td>
+                            <td class="badge-warning">-2.36%</td>
+                            <td>Bread, Discontinued item</td>
+                            <td>Yaumi</td>
+                        </tr>
+                        
+                        <tr data-category="AB" data-entity="Wastage Value" data-diff="0.94">
+                            <td>1001</td>
+                            <td><strong>AB</strong></td>
+                            <td>ARABIC BREAD</td>
+                            <td>Wastage Value</td>
+                            <td>32</td>
+                            <td>31.7</td>
+                            <td class="negative">-0.3</td>
+                            <td class="badge-warning">-0.94%</td>
+                            <td>Bread, Discontinued item</td>
+                            <td>Yaumi</td>
+                        </tr>
+                        
+                        <tr data-category="BU" data-entity="Net Sales SR" data-diff="0.81">
+                            <td>1001</td>
+                            <td><strong>BU</strong></td>
+                            <td>BUNS</td>
+                            <td>Net Sales SR</td>
+                            <td>252</td>
+                            <td>254.04</td>
+                            <td class="positive">+2.04</td>
+                            <td class="badge-warning">0.81%</td>
+                            <td>Bread, Discontinued item</td>
+                            <td>Yaumi</td>
+                        </tr>
+                        
+                        <tr data-category="PC" data-entity="Achievement%" data-diff="0.77">
+                            <td>1001</td>
+                            <td><strong>PC</strong></td>
+                            <td>POUND CAKES</td>
+                            <td>Achievement%</td>
+                            <td>-26</td>
+                            <td>-25.8</td>
+                            <td class="positive">+0.2</td>
+                            <td class="badge-warning">0.77%</td>
+                            <td>Cakes, Discontinued item</td>
+                            <td>Yaumi</td>
+                        </tr>
+                        
+                        <tr data-category="CC" data-entity="MTD Ach%" data-diff="0.75">
+                            <td>1001</td>
+                            <td><strong>CC</strong></td>
+                            <td>CUP CAKES</td>
+                            <td>MTD Ach%</td>
+                            <td>55</td>
+                            <td>55.41</td>
+                            <td class="positive">+0.41</td>
+                            <td class="badge-warning">0.75%</td>
+                            <td>Cakes, Discontinued item</td>
+                            <td>Yaumi</td>
+                        </tr>
+                        
+                        <tr data-category="SB" data-entity="Achievement%" data-diff="0.71">
+                            <td>1001</td>
+                            <td><strong>SB</strong></td>
+                            <td>SLICED BREAD</td>
+                            <td>Achievement%</td>
+                            <td>63</td>
+                            <td>62.55</td>
+                            <td class="negative">-0.45</td>
+                            <td class="badge-warning">-0.71%</td>
+                            <td>Bread</td>
+                            <td>Yaumi</td>
+                        </tr>
+                        
+                        <tr data-category="TF" data-entity="MTD Ach%" data-diff="0.65">
+                            <td>1001</td>
+                            <td><strong>TF</strong></td>
+                            <td>Fresh Tortilla</td>
+                            <td>MTD Ach%</td>
+                            <td>66</td>
+                            <td>66.43</td>
+                            <td class="positive">+0.43</td>
+                            <td class="badge-warning">0.65%</td>
+                            <td>Tortilla</td>
+                            <td>Yaumi</td>
+                        </tr>
+                        
+                        <tr data-category="SC" data-entity="Tgt Daily Sales" data-diff="0.65">
+                            <td>1001</td>
+                            <td><strong>SC</strong></td>
+                            <td>SLICED CAKES</td>
+                            <td>Tgt Daily Sales</td>
+                            <td>54</td>
+                            <td>53.65</td>
+                            <td class="negative">-0.35</td>
+                            <td class="badge-warning">-0.65%</td>
+                            <td>Cakes, Discontinued item</td>
+                            <td>Yaumi</td>
+                        </tr>
+                        
+                        <tr data-category="TF" data-entity="Net Sales SR" data-diff="0.64">
+                            <td>1001</td>
+                            <td><strong>TF</strong></td>
+                            <td>Fresh Tortilla</td>
+                            <td>Net Sales SR</td>
+                            <td>-33</td>
+                            <td>-32.79</td>
+                            <td class="positive">+0.21</td>
+                            <td class="badge-warning">0.64%</td>
+                            <td>Tortilla</td>
+                            <td>Yaumi</td>
+                        </tr>
+                        
+                        <tr data-category="SB" data-entity="Distribution MTD Achievement" data-diff="0.61">
+                            <td>1001</td>
+                            <td><strong>SB</strong></td>
+                            <td>SLICED BREAD</td>
+                            <td>Distribution MTD Achievement</td>
+                            <td>28</td>
+                            <td>28.17</td>
+                            <td class="positive">+0.17</td>
+                            <td class="badge-warning">0.61%</td>
+                            <td>Bread</td>
+                            <td>Yaumi</td>
+                        </tr>
+                        
+                        <tr data-category="SC" data-entity="MTD Net Sales" data-diff="0.6">
+                            <td>1001</td>
+                            <td><strong>SC</strong></td>
+                            <td>SLICED CAKES</td>
+                            <td>MTD Net Sales</td>
+                            <td>50</td>
+                            <td>50.3</td>
+                            <td class="positive">+0.3</td>
+                            <td class="badge-warning">0.60%</td>
+                            <td>Cakes, Discontinued item</td>
+                            <td>Yaumi</td>
+                        </tr>
+                        
+                        <tr data-category="BU" data-entity="Distribution MTD Achievement" data-diff="0.59">
+                            <td>1001</td>
+                            <td><strong>BU</strong></td>
+                            <td>BUNS</td>
+                            <td>Distribution MTD Achievement</td>
+                            <td>17</td>
+                            <td>16.9</td>
+                            <td class="negative">-0.1</td>
+                            <td class="badge-warning">-0.59%</td>
+                            <td>Bread, Discontinued item</td>
+                            <td>Yaumi</td>
+                        </tr>
+                        
+                        <tr data-category="AB" data-entity="MTD Wastage Value" data-diff="0.58">
+                            <td>1001</td>
+                            <td><strong>AB</strong></td>
+                            <td>ARABIC BREAD</td>
+                            <td>MTD Wastage Value</td>
+                            <td>43</td>
+                            <td>42.75</td>
+                            <td class="negative">-0.25</td>
+                            <td class="badge-warning">-0.58%</td>
+                            <td>Bread, Discontinued item</td>
+                            <td>Yaumi</td>
+                        </tr>
+                        
+                        <tr data-category="CC" data-entity="MTD Wastage Value" data-diff="0.58">
+                            <td>1001</td>
+                            <td><strong>CC</strong></td>
+                            <td>CUP CAKES</td>
+                            <td>MTD Wastage Value</td>
+                            <td>72</td>
+                            <td>71.58</td>
+                            <td class="negative">-0.42</td>
+                            <td class="badge-warning">-0.58%</td>
+                            <td>Cakes, Discontinued item</td>
+                            <td>Yaumi</td>
+                        </tr>
+                        
+                        <tr data-category="AB" data-entity="Distribution MTD Achievement" data-diff="0.57">
+                            <td>1001</td>
+                            <td><strong>AB</strong></td>
+                            <td>ARABIC BREAD</td>
+                            <td>Distribution MTD Achievement</td>
+                            <td>7</td>
+                            <td>7.04</td>
+                            <td class="positive">+0.04</td>
+                            <td class="badge-warning">0.57%</td>
+                            <td>Bread, Discontinued item</td>
+                            <td>Yaumi</td>
+                        </tr>
+                        
+                        <tr data-category="TF" data-entity="Distribution MTD Achievement" data-diff="0.57">
+                            <td>1001</td>
+                            <td><strong>TF</strong></td>
+                            <td>Fresh Tortilla</td>
+                            <td>Distribution MTD Achievement</td>
+                            <td>7</td>
+                            <td>7.04</td>
+                            <td class="positive">+0.04</td>
+                            <td class="badge-warning">0.57%</td>
+                            <td>Tortilla</td>
+                            <td>Yaumi</td>
+                        </tr>
+                        
+                        <tr data-category="BU" data-entity="MTD Net Sales" data-diff="0.45">
+                            <td>1001</td>
+                            <td><strong>BU</strong></td>
+                            <td>BUNS</td>
+                            <td>MTD Net Sales</td>
+                            <td>518</td>
+                            <td>520.32</td>
+                            <td class="positive">+2.32</td>
+                            <td class="badge-warning">0.45%</td>
+                            <td>Bread, Discontinued item</td>
+                            <td>Yaumi</td>
+                        </tr>
+                        
+                        <tr data-category="PC" data-entity="MTD Net Sales" data-diff="0.45">
+                            <td>1001</td>
+                            <td><strong>PC</strong></td>
+                            <td>POUND CAKES</td>
+                            <td>MTD Net Sales</td>
+                            <td>-66</td>
+                            <td>-66.3</td>
+                            <td class="negative">-0.3</td>
+                            <td class="badge-warning">-0.45%</td>
+                            <td>Cakes, Discontinued item</td>
+                            <td>Yaumi</td>
+                        </tr>
+                        
+                        <tr data-category="PC" data-entity="MTD Wastage Value" data-diff="0.45">
+                            <td>1001</td>
+                            <td><strong>PC</strong></td>
+                            <td>POUND CAKES</td>
+                            <td>MTD Wastage Value</td>
+                            <td>66</td>
+                            <td>66.3</td>
+                            <td class="positive">+0.3</td>
+                            <td class="badge-warning">0.45%</td>
+                            <td>Cakes, Discontinued item</td>
+                            <td>Yaumi</td>
+                        </tr>
+                        
+                        <tr data-category="PC" data-entity="MTD Target Sales" data-diff="0.44">
+                            <td>1001</td>
+                            <td><strong>PC</strong></td>
+                            <td>POUND CAKES</td>
+                            <td>MTD Target Sales</td>
+                            <td>50</td>
+                            <td>49.78</td>
+                            <td class="negative">-0.22</td>
+                            <td class="badge-warning">-0.44%</td>
+                            <td>Cakes, Discontinued item</td>
+                            <td>Yaumi</td>
+                        </tr>
+                        
+                        <tr data-category="PC" data-entity="Tgt Daily Sales" data-diff="0.44">
+                            <td>1001</td>
+                            <td><strong>PC</strong></td>
+                            <td>POUND CAKES</td>
+                            <td>Tgt Daily Sales</td>
+                            <td>25</td>
+                            <td>24.89</td>
+                            <td class="negative">-0.11</td>
+                            <td class="badge-warning">-0.44%</td>
+                            <td>Cakes, Discontinued item</td>
+                            <td>Yaumi</td>
+                        </tr>
+                        
+                        <tr data-category="AB" data-entity="Tgt Daily Sales" data-diff="0.43">
+                            <td>1001</td>
+                            <td><strong>AB</strong></td>
+                            <td>ARABIC BREAD</td>
+                            <td>Tgt Daily Sales</td>
+                            <td>95</td>
+                            <td>95.41</td>
+                            <td class="positive">+0.41</td>
+                            <td class="badge-warning">0.43%</td>
+                            <td>Bread, Discontinued item</td>
+                            <td>Yaumi</td>
+                        </tr>
+                        
+                        <tr data-category="SC" data-entity="MTD Target Sales" data-diff="0.28">
+                            <td>1001</td>
+                            <td><strong>SC</strong></td>
+                            <td>SLICED CAKES</td>
+                            <td>MTD Target Sales</td>
+                            <td>107</td>
+                            <td>107.3</td>
+                            <td class="positive">+0.3</td>
+                            <td class="badge-warning">0.28%</td>
+                            <td>Cakes, Discontinued item</td>
+                            <td>Yaumi</td>
+                        </tr>
+                        
+                        <tr data-category="SC" data-entity="MTD Ach%" data-diff="0.26">
+                            <td>1001</td>
+                            <td><strong>SC</strong></td>
+                            <td>SLICED CAKES</td>
+                            <td>MTD Ach%</td>
+                            <td>47</td>
+                            <td>46.88</td>
+                            <td class="negative">-0.12</td>
+                            <td class="badge-warning">-0.26%</td>
+                            <td>Cakes, Discontinued item</td>
+                            <td>Yaumi</td>
+                        </tr>
+                        
+                        <tr data-category="CC" data-entity="Achievement%" data-diff="0.23">
+                            <td>1001</td>
+                            <td><strong>CC</strong></td>
+                            <td>CUP CAKES</td>
+                            <td>Achievement%</td>
+                            <td>137</td>
+                            <td>136.69</td>
+                            <td class="negative">-0.31</td>
+                            <td class="badge-warning">-0.23%</td>
+                            <td>Cakes, Discontinued item</td>
+                            <td>Yaumi</td>
+                        </tr>
+                        
+                        <tr data-category="CC" data-entity="Net Sales SR" data-diff="0.19">
+                            <td>1001</td>
+                            <td><strong>CC</strong></td>
+                            <td>CUP CAKES</td>
+                            <td>Net Sales SR</td>
+                            <td>235</td>
+                            <td>235.44</td>
+                            <td class="positive">+0.44</td>
+                            <td class="badge-warning">0.19%</td>
+                            <td>Cakes, Discontinued item</td>
+                            <td>Yaumi</td>
+                        </tr>
+                        
+                        <tr data-category="SB" data-entity="Wastage Value" data-diff="0.18">
+                            <td>1001</td>
+                            <td><strong>SB</strong></td>
+                            <td>SLICED BREAD</td>
+                            <td>Wastage Value</td>
+                            <td>103</td>
+                            <td>102.81</td>
+                            <td class="negative">-0.19</td>
+                            <td class="badge-warning">-0.18%</td>
+                            <td>Bread</td>
+                            <td>Yaumi</td>
+                        </tr>
+                        
+                        <tr data-category="SB" data-entity="MTD Ach%" data-diff="0.17">
+                            <td>1001</td>
+                            <td><strong>SB</strong></td>
+                            <td>SLICED BREAD</td>
+                            <td>MTD Ach%</td>
+                            <td>100</td>
+                            <td>99.83</td>
+                            <td class="negative">-0.17</td>
+                            <td class="badge-warning">-0.17%</td>
+                            <td>Bread</td>
+                            <td>Yaumi</td>
+                        </tr>
+                        
+                        <tr data-category="PU" data-entity="MTD Target Sales" data-diff="0.15">
+                            <td>1001</td>
+                            <td><strong>PU</strong></td>
+                            <td>PUFFS</td>
+                            <td>MTD Target Sales</td>
+                            <td>33</td>
+                            <td>33.05</td>
+                            <td class="positive">+0.05</td>
+                            <td class="badge-warning">0.15%</td>
+                            <td>Pastry</td>
+                            <td>Yaumi</td>
+                        </tr>
+                        
+                        <tr data-category="CC" data-entity="MTD Target Sales" data-diff="0.14">
+                            <td>1001</td>
+                            <td><strong>CC</strong></td>
+                            <td>CUP CAKES</td>
+                            <td>MTD Target Sales</td>
+                            <td>344</td>
+                            <td>344.48</td>
+                            <td class="positive">+0.48</td>
+                            <td class="badge-warning">0.14%</td>
+                            <td>Cakes, Discontinued item</td>
+                            <td>Yaumi</td>
+                        </tr>
+                        
+                        <tr data-category="PC" data-entity="MTD Ach%" data-diff="0.14">
+                            <td>1001</td>
+                            <td><strong>PC</strong></td>
+                            <td>POUND CAKES</td>
+                            <td>MTD Ach%</td>
+                            <td>-133</td>
+                            <td>-133.19</td>
+                            <td class="negative">-0.19</td>
+                            <td class="badge-warning">-0.14%</td>
+                            <td>Cakes, Discontinued item</td>
+                            <td>Yaumi</td>
+                        </tr>
+                        
+                        <tr data-category="CC" data-entity="Tgt Daily Sales" data-diff="0.14">
+                            <td>1001</td>
+                            <td><strong>CC</strong></td>
+                            <td>CUP CAKES</td>
+                            <td>Tgt Daily Sales</td>
+                            <td>172</td>
+                            <td>172.24</td>
+                            <td class="positive">+0.24</td>
+                            <td class="badge-warning">0.14%</td>
+                            <td>Cakes, Discontinued item</td>
+                            <td>Yaumi</td>
+                        </tr>
+                        
+                        <tr data-category="TF" data-entity="MTD Target Sales" data-diff="0.12">
+                            <td>1001</td>
+                            <td><strong>TF</strong></td>
+                            <td>Fresh Tortilla</td>
+                            <td>MTD Target Sales</td>
+                            <td>298</td>
+                            <td>298.36</td>
+                            <td class="positive">+0.36</td>
+                            <td class="badge-warning">0.12%</td>
+                            <td>Tortilla</td>
+                            <td>Yaumi</td>
+                        </tr>
+                        
+                        <tr data-category="TO" data-entity="MTD Target Sales" data-diff="0.12">
+                            <td>1001</td>
+                            <td><strong>TO</strong></td>
+                            <td>TORTILLA</td>
+                            <td>MTD Target Sales</td>
+                            <td>346</td>
+                            <td>346.4</td>
+                            <td class="positive">+0.4</td>
+                            <td class="badge-warning">0.12%</td>
+                            <td>Tortilla</td>
+                            <td>Yaumi</td>
+                        </tr>
+                        
+                        <tr data-category="TF" data-entity="Tgt Daily Sales" data-diff="0.12">
+                            <td>1001</td>
+                            <td><strong>TF</strong></td>
+                            <td>Fresh Tortilla</td>
+                            <td>Tgt Daily Sales</td>
+                            <td>149</td>
+                            <td>149.18</td>
+                            <td class="positive">+0.18</td>
+                            <td class="badge-warning">0.12%</td>
+                            <td>Tortilla</td>
+                            <td>Yaumi</td>
+                        </tr>
+                        
+                        <tr data-category="TO" data-entity="Tgt Daily Sales" data-diff="0.12">
+                            <td>1001</td>
+                            <td><strong>TO</strong></td>
+                            <td>TORTILLA</td>
+                            <td>Tgt Daily Sales</td>
+                            <td>173</td>
+                            <td>173.2</td>
+                            <td class="positive">+0.2</td>
+                            <td class="badge-warning">0.12%</td>
+                            <td>Tortilla</td>
+                            <td>Yaumi</td>
+                        </tr>
+                        
+                        <tr data-category="TF" data-entity="MTD Net Sales" data-diff="0.11">
+                            <td>1001</td>
+                            <td><strong>TF</strong></td>
+                            <td>Fresh Tortilla</td>
+                            <td>MTD Net Sales</td>
+                            <td>198</td>
+                            <td>198.21</td>
+                            <td class="positive">+0.21</td>
+                            <td class="badge-warning">0.11%</td>
+                            <td>Tortilla</td>
+                            <td>Yaumi</td>
+                        </tr>
+                        
+                        <tr data-category="AB" data-entity="MTD Target Sales" data-diff="0.09">
+                            <td>1001</td>
+                            <td><strong>AB</strong></td>
+                            <td>ARABIC BREAD</td>
+                            <td>MTD Target Sales</td>
+                            <td>191</td>
+                            <td>190.82</td>
+                            <td class="negative">-0.18</td>
+                            <td class="badge-warning">-0.09%</td>
+                            <td>Bread, Discontinued item</td>
+                            <td>Yaumi</td>
+                        </tr>
+                        
+                        <tr data-category="TF" data-entity="Achievement%" data-diff="0.09">
+                            <td>1001</td>
+                            <td><strong>TF</strong></td>
+                            <td>Fresh Tortilla</td>
+                            <td>Achievement%</td>
+                            <td>-22</td>
+                            <td>-21.98</td>
+                            <td class="positive">+0.02</td>
+                            <td class="badge-warning">0.09%</td>
+                            <td>Tortilla</td>
+                            <td>Yaumi</td>
+                        </tr>
+                        
+                        <tr data-category="SB" data-entity="MTD Wastage Value" data-diff="0.08">
+                            <td>1001</td>
+                            <td><strong>SB</strong></td>
+                            <td>SLICED BREAD</td>
+                            <td>MTD Wastage Value</td>
+                            <td>328</td>
+                            <td>328.27</td>
+                            <td class="positive">+0.27</td>
+                            <td class="badge-warning">0.08%</td>
+                            <td>Bread</td>
+                            <td>Yaumi</td>
+                        </tr>
+                        
+                        <tr data-category="CC" data-entity="MTD Net Sales" data-diff="0.07">
+                            <td>1001</td>
+                            <td><strong>CC</strong></td>
+                            <td>CUP CAKES</td>
+                            <td>MTD Net Sales</td>
+                            <td>191</td>
+                            <td>190.86</td>
+                            <td class="negative">-0.14</td>
+                            <td class="badge-warning">-0.07%</td>
+                            <td>Cakes, Discontinued item</td>
+                            <td>Yaumi</td>
+                        </tr>
+                        
+                        <tr data-category="AB" data-entity="MTD Ach%" data-diff="0.06">
+                            <td>1001</td>
+                            <td><strong>AB</strong></td>
+                            <td>ARABIC BREAD</td>
+                            <td>MTD Ach%</td>
+                            <td>140</td>
+                            <td>139.92</td>
+                            <td class="negative">-0.08</td>
+                            <td class="badge-warning">-0.06%</td>
+                            <td>Bread, Discontinued item</td>
+                            <td>Yaumi</td>
+                        </tr>
+                        
+                        <tr data-category="AB" data-entity="Achievement%" data-diff="0.05">
+                            <td>1001</td>
+                            <td><strong>AB</strong></td>
+                            <td>ARABIC BREAD</td>
+                            <td>Achievement%</td>
+                            <td>131</td>
+                            <td>131.06</td>
+                            <td class="positive">+0.06</td>
+                            <td class="badge-warning">0.05%</td>
+                            <td>Bread, Discontinued item</td>
+                            <td>Yaumi</td>
+                        </tr>
+                        
+                        <tr data-category="AB" data-entity="Net Sales SR" data-diff="0.04">
+                            <td>1001</td>
+                            <td><strong>AB</strong></td>
+                            <td>ARABIC BREAD</td>
+                            <td>Net Sales SR</td>
+                            <td>125</td>
+                            <td>125.05</td>
+                            <td class="positive">+0.05</td>
+                            <td class="badge-warning">0.04%</td>
+                            <td>Bread, Discontinued item</td>
+                            <td>Yaumi</td>
+                        </tr>
+                        
+                        <tr data-category="SB" data-entity="Net Sales SR" data-diff="0.04">
+                            <td>1001</td>
+                            <td><strong>SB</strong></td>
+                            <td>SLICED BREAD</td>
+                            <td>Net Sales SR</td>
+                            <td>676</td>
+                            <td>676.29</td>
+                            <td class="positive">+0.29</td>
+                            <td class="badge-warning">0.04%</td>
+                            <td>Bread</td>
+                            <td>Yaumi</td>
+                        </tr>
+                        
+                        <tr data-category="TF" data-entity="Wastage Value" data-diff="0.03">
+                            <td>1001</td>
+                            <td><strong>TF</strong></td>
+                            <td>Fresh Tortilla</td>
+                            <td>Wastage Value</td>
+                            <td>301</td>
+                            <td>300.91</td>
+                            <td class="negative">-0.09</td>
+                            <td class="badge-warning">-0.03%</td>
+                            <td>Tortilla</td>
+                            <td>Yaumi</td>
+                        </tr>
+                        
+                        <tr data-category="TF" data-entity="MTD Wastage Value" data-diff="0.03">
+                            <td>1001</td>
+                            <td><strong>TF</strong></td>
+                            <td>Fresh Tortilla</td>
+                            <td>MTD Wastage Value</td>
+                            <td>622</td>
+                            <td>622.17</td>
+                            <td class="positive">+0.17</td>
+                            <td class="badge-warning">0.03%</td>
+                            <td>Tortilla</td>
+                            <td>Yaumi</td>
+                        </tr>
+                        
+                        <tr data-category="SB" data-entity="MTD Target Sales" data-diff="0.02">
+                            <td>1001</td>
+                            <td><strong>SB</strong></td>
+                            <td>SLICED BREAD</td>
+                            <td>MTD Target Sales</td>
+                            <td>2,163</td>
+                            <td>2,162.51</td>
+                            <td class="negative">-0.49</td>
+                            <td class="badge-warning">-0.02%</td>
+                            <td>Bread</td>
+                            <td>Yaumi</td>
+                        </tr>
+                        
+                        <tr data-category="SB" data-entity="Tgt Daily Sales" data-diff="0.02">
+                            <td>1001</td>
+                            <td><strong>SB</strong></td>
+                            <td>SLICED BREAD</td>
+                            <td>Tgt Daily Sales</td>
+                            <td>1,081</td>
+                            <td>1,081.26</td>
+                            <td class="positive">+0.26</td>
+                            <td class="badge-warning">0.02%</td>
+                            <td>Bread</td>
+                            <td>Yaumi</td>
+                        </tr>
+                        
+                        <tr data-category="SB" data-entity="MTD Net Sales" data-diff="0.01">
+                            <td>1001</td>
+                            <td><strong>SB</strong></td>
+                            <td>SLICED BREAD</td>
+                            <td>MTD Net Sales</td>
+                            <td>2,159</td>
+                            <td>2,158.77</td>
+                            <td class="negative">-0.23</td>
+                            <td class="badge-warning">-0.01%</td>
+                            <td>Bread</td>
+                            <td>Yaumi</td>
+                        </tr>
+                        
+                        <tr data-category="TO" data-entity="MTD Ach%" data-diff="0">
+                            <td>1001</td>
+                            <td><strong>TO</strong></td>
+                            <td>TORTILLA</td>
+                            <td>MTD Ach%</td>
+                            <td>1,881</td>
+                            <td>1,881.05</td>
+                            <td class="positive">+0.05</td>
+                            <td class="">0.00%</td>
+                            <td>Tortilla</td>
+                            <td>Yaumi</td>
+                        </tr>
+                        
+                        <tr data-category="TO" data-entity="Achievement%" data-diff="0">
+                            <td>1001</td>
+                            <td><strong>TO</strong></td>
+                            <td>TORTILLA</td>
+                            <td>Achievement%</td>
+                            <td>3,762</td>
+                            <td>3,762.1</td>
+                            <td class="positive">+0.1</td>
+                            <td class="">0.00%</td>
+                            <td>Tortilla</td>
+                            <td>Yaumi</td>
+                        </tr>
+                        
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        
+        <div class="section">
+            <h2>Data Only in Sheet1 (Missing in Sheet2)</h2>
+            <p style="margin-bottom: 15px; color: #64748b;">These entries exist in Sheet1 but have no matching data in Sheet2</p>
+            <div class="scrollable-table">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Route</th>
+                            <th>Category Code</th>
+                            <th>Category</th>
+                            <th>Entity Name</th>
+                            <th>Value</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        
+                        <tr>
+                            <td>1001</td>
+                            <td><strong>99</strong></td>
+                            <td>OTHERS</td>
+                            <td>VSO</td>
+                            <td>1</td>
+                        </tr>
+                        
+                        <tr>
+                            <td>1001</td>
+                            <td><strong>AB</strong></td>
+                            <td>ARABIC BREAD</td>
+                            <td>VSO</td>
+                            <td>1</td>
+                        </tr>
+                        
+                        <tr>
+                            <td>1001</td>
+                            <td><strong>BU</strong></td>
+                            <td>BUNS</td>
+                            <td>VSO</td>
+                            <td>0</td>
+                        </tr>
+                        
+                        <tr>
+                            <td>1001</td>
+                            <td><strong>CB</strong></td>
+                            <td>BREAD CRUMB</td>
+                            <td>VSO</td>
+                            <td>0</td>
+                        </tr>
+                        
+                        <tr>
+                            <td>1001</td>
+                            <td><strong>CC</strong></td>
+                            <td>CUP CAKES</td>
+                            <td>VSO</td>
+                            <td>1</td>
+                        </tr>
+                        
+                        <tr>
+                            <td>1001</td>
+                            <td><strong>GB</strong></td>
+                            <td>GARLIC BREAD</td>
+                            <td>VSO</td>
+                            <td>0</td>
+                        </tr>
+                        
+                        <tr>
+                            <td>1001</td>
+                            <td><strong>PC</strong></td>
+                            <td>POUND CAKES</td>
+                            <td>VSO</td>
+                            <td>0</td>
+                        </tr>
+                        
+                        <tr>
+                            <td>1001</td>
+                            <td><strong>PU</strong></td>
+                            <td>PUFFS</td>
+                            <td>VSO</td>
+                            <td>0</td>
+                        </tr>
+                        
+                        <tr>
+                            <td>1001</td>
+                            <td><strong>RL</strong></td>
+                            <td>ROLLS</td>
+                            <td>VSO</td>
+                            <td>0</td>
+                        </tr>
+                        
+                        <tr>
+                            <td>1001</td>
+                            <td><strong>SB</strong></td>
+                            <td>SLICED BREAD</td>
+                            <td>VSO</td>
+                            <td>1</td>
+                        </tr>
+                        
+                        <tr>
+                            <td>1001</td>
+                            <td><strong>SC</strong></td>
+                            <td>SLICED CAKES</td>
+                            <td>VSO</td>
+                            <td>0</td>
+                        </tr>
+                        
+                        <tr>
+                            <td>1001</td>
+                            <td><strong>TF</strong></td>
+                            <td>Fresh Tortilla</td>
+                            <td>VSO</td>
+                            <td>2</td>
+                        </tr>
+                        
+                        <tr>
+                            <td>1001</td>
+                            <td><strong>TO</strong></td>
+                            <td>TORTILLA</td>
+                            <td>VSO</td>
+                            <td>0</td>
+                        </tr>
+                        
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        
+
+        <div class="section">
+            <h2>Summary Analysis</h2>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                <div>
+                    <h3 style="margin-bottom: 15px; color: #64748b;">Key Findings</h3>
+                    <ul style="list-style: none; padding: 0;">
+                        <li style="padding: 10px; background: #fef2f2; border-radius: 8px; margin-bottom: 10px; border-left: 4px solid var(--danger-color);">
+                            <strong>148</strong> data discrepancies found between sheets
+                        </li>
+                        <li style="padding: 10px; background: #fffbeb; border-radius: 8px; margin-bottom: 10px; border-left: 4px solid var(--warning-color);">
+                            <strong>13</strong> categories affected
+                        </li>
+                        <li style="padding: 10px; background: #eff6ff; border-radius: 8px; margin-bottom: 10px; border-left: 4px solid var(--primary-color);">
+                            <strong>5</strong> parent categories have issues
+                        </li>
+                        <li style="padding: 10px; background: #f0fdf4; border-radius: 8px; border-left: 4px solid var(--success-color);">
+                            <strong>99</strong> entries match perfectly
+                        </li>
+                    </ul>
+                </div>
+                <div>
+                    <h3 style="margin-bottom: 15px; color: #64748b;">Categories Requiring Attention</h3>
+                    <div style="background: #f8fafc; padding: 15px; border-radius: 8px;">
+                        
+                        <div style="display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid #e2e8f0;">
+                            <span><strong>99</strong> - OTHERS</span>
+                            <span class="badge badge-danger">17 issues</span>
+                        </div>
+                        
+                        <div style="display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid #e2e8f0;">
+                            <span><strong>BU</strong> - BUNS</span>
+                            <span class="badge badge-danger">16 issues</span>
+                        </div>
+                        
+                        <div style="display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid #e2e8f0;">
+                            <span><strong>SB</strong> - SLICED BREAD</span>
+                            <span class="badge badge-danger">15 issues</span>
+                        </div>
+                        
+                        <div style="display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid #e2e8f0;">
+                            <span><strong>TF</strong> - Fresh Tortilla</span>
+                            <span class="badge badge-danger">15 issues</span>
+                        </div>
+                        
+                        <div style="display: flex; justify-content: space-between; padding: 8px 0; ">
+                            <span><strong>AB</strong> - ARABIC BREAD</span>
+                            <span class="badge badge-danger">15 issues</span>
+                        </div>
+                        
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function showTab(type) {
+            const tabs = document.querySelectorAll('.tab');
+            tabs.forEach(tab => tab.classList.remove('active'));
+            event.target.classList.add('active');
+
+            const rows = document.querySelectorAll('#discrepancyTable tbody tr');
+            rows.forEach(row => {
+                const diff = parseFloat(row.dataset.diff);
+                if (type === 'all') {
+                    row.style.display = '';
+                } else if (type === 'high') {
+                    row.style.display = diff > 10 ? '' : 'none';
+                } else if (type === 'low') {
+                    row.style.display = diff <= 10 ? '' : 'none';
+                }
+            });
+        }
+
+        function filterTable() {
+            const categoryFilter = document.getElementById('categoryFilter').value;
+            const entityFilter = document.getElementById('entityFilter').value;
+            const searchInput = document.getElementById('searchInput').value.toLowerCase();
+
+            const rows = document.querySelectorAll('#discrepancyTable tbody tr');
+            rows.forEach(row => {
+                const category = row.dataset.category;
+                const entity = row.dataset.entity;
+                const text = row.textContent.toLowerCase();
+
+                const categoryMatch = !categoryFilter || category === categoryFilter;
+                const entityMatch = !entityFilter || entity === entityFilter;
+                const searchMatch = !searchInput || text.includes(searchInput);
+
+                row.style.display = categoryMatch && entityMatch && searchMatch ? '' : 'none';
+            });
+        }
+    </script>
+</body>
+</html>
